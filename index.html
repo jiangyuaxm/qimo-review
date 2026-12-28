@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>期末复习工作台</title>
+<meta name="theme-color" content="#0e1a33">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e1a33;--panel:#16264a;--panel2:#1b2f5a;--gold:#d9a441;--text:#eef2fb;--muted:#9fb0d0;--line:#2a3f6e;--red:#ff7a6b}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden}
+#side{width:210px;flex:none;background:#0a1428;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:8px}
+#side h1{font-size:17px;color:var(--gold);padding:2px 8px 10px;letter-spacing:1px}
+.course{padding:10px;border-radius:10px;background:var(--panel);border:1px solid var(--gold);cursor:pointer}
+.course b{font-size:15px}.course small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+#side .tip{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.6;padding:8px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#top .name{font-size:17px;font-weight:700}
+.switch{display:flex;background:#0a1428;border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:transparent;color:var(--muted);padding:7px 18px;border-radius:999px;font-size:14px;cursor:pointer}
+.switch button.on{background:var(--gold);color:#1a1206;font-weight:700}
+#search{margin-left:auto;background:#0a1428;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;width:200px;font-size:14px;outline:none}
+#tabs{display:flex;gap:6px;padding:8px 14px 0;flex-wrap:wrap}
+#tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 14px;border-radius:10px 10px 0 0;font-size:14px;cursor:pointer;border-bottom:0}
+#tabs button.on{background:var(--panel2);color:var(--gold);font-weight:700}
+#view{flex:1;display:flex;min-height:0;background:var(--panel2);border-top:1px solid var(--line)}
+#dir{width:250px;flex:none;overflow-y:auto;border-right:1px solid var(--line);padding:8px}
+#dir button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:9px 10px;border-radius:8px;font-size:13.5px;cursor:pointer;line-height:1.45}
+#dir button:hover{background:#22376a}
+#dir button.on{background:var(--gold);color:#1a1206;font-weight:700}
+#content{flex:1;overflow-y:auto;padding:18px 22px;min-width:0}
+#content h2{font-size:19px;color:var(--gold);margin-bottom:12px}
+#content img{max-width:min(640px,100%);border-radius:10px;border:1px solid var(--line);display:block;margin:0 0 14px;background:#fff}
+#content .body{font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{font-size:16px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-bottom:12px}
+.btn{display:inline-block;background:var(--gold);color:#1a1206;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:9px;font-size:14px;margin:0 8px 8px 0}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.kv{font-size:14.5px;line-height:2}
+.kv b{color:var(--gold)}
+@media(max-width:760px){
+ body{flex-direction:column}
+ #side{width:100%;flex-direction:row;align-items:center;padding:8px 10px}
+ #side h1{padding:0;font-size:15px}.course{padding:6px 10px}.course small{display:none}#side .tip{display:none}
+ #dir{width:138px}#content{padding:14px}#search{width:130px}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+ <h1>期末复习工作台</h1>
+ <div class="course"><b>动力机械原理</b><small>开卷 · 12月30日15:08</small></div>
+ <div class="tip">新科目：回 Muse 聊天建课，放全部PPT或拍书本封面，按题型和老师重点总结后灌进来。</div>
+</aside>
+<main>
+ <div id="top">
+  <span class="name">动力机械原理</span>
+  <div class="switch">
+   <button id="sw-review" class="on" onclick="setMode('review')">复习资料</button>
+   <button id="sw-mock" onclick="setMode('mock')">模拟试题</button>
+  </div>
+  <input id="search" placeholder="搜索知识点…" oninput="doSearch(this.value)">
+ </div>
+ <div id="tabs"></div>
+ <div id="view"><div id="dir"></div><div id="content"></div></div>
+</main>
+<script src="data.js"></script>
+<script>
+let mode='review', tab='知识点总结', cur=0;
+const TABS=['资料与要求','知识点总结','计算题','图像分析','打印版'];
+function setMode(m){mode=m;
+ document.getElementById('sw-review').className=m==='review'?'on':'';
+ document.getElementById('sw-mock').className=m==='mock'?'on':'';
+ renderTabs(); if(m==='mock')renderMock(); else renderTab();}
+function renderTabs(){const t=document.getElementById('tabs');t.innerHTML='';
+ if(mode==='mock')return;
+ TABS.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.className=x===tab?'on':'';
+  b.onclick=()=>{tab=x;cur=0;renderTabs();renderTab()};t.appendChild(b)});}
+function renderTab(){
+ const dir=document.getElementById('dir'),c=document.getElementById('content');
+ if(tab==='资料与要求'){dir.innerHTML='';
+  c.innerHTML=`<h2>资料与要求</h2><div class="kv">
+  <b>题型：</b>名词解释、简答题、计算题1道<br>
+  <b>老师重点：</b>没强调重点，只说会出1道计算题；上课爱提问图像分析，尤其曲线图<br>
+  <b>要求：</b>可能出的计算题全列、详细、标明每个符号；图像贴原图分析<br>
+  <b>资料：</b>9份PPT/PDF（绪论应力应变、四大强度理论、含裂纹体、断裂断口、疲劳、高温、低温、腐蚀、磨损）</div>`;return;}
+ if(tab==='打印版'){dir.innerHTML='';
+  c.innerHTML=`<h2>打印版（开卷带进考场）</h2><div class="cards">
+   <div class="card"><h3>开卷复习资料 PDF</h3><p>16页，双栏。知识点总结+计算一步一步+24张原图分析，序号标清、重点带★。</p>
+   <a class="btn" href="files/review.pdf" download>下载PDF</a><a class="btn ghost" href="files/review.docx" download>下载DOCX</a></div></div>`;return;}
+ const list=window.SECTIONS.map((s,i)=>({...s,i})).filter(s=>s.group===tab);
+ dir.innerHTML='';list.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s.title;
+  b.className=k===cur?'on':'';b.onclick=()=>{cur=k;renderTab()};dir.appendChild(b)});
+ const s=list[cur];if(!s){c.innerHTML='';return}
+ c.innerHTML=`<h2>${s.title}</h2>`+(s.img?`<img src="${s.img}" alt="${s.title}">`:'')+
+  `<div class="body">${s.body.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`;
+ c.scrollTop=0;}
+function renderMock(){document.getElementById('dir').innerHTML='';
+ document.getElementById('content').innerHTML=`<h2>模拟试题</h2><div class="cards">
+  <div class="card"><h3>模拟卷1（开卷）</h3><p>名词解释5题+简答题5题（含1题曲线图分析）+计算题1题，总分100（分值自拟）。试卷和答案分开，导入iPad笔记作答后对答案。</p>
+  <a class="btn" href="files/mock-paper.pdf" download>下载试卷PDF</a>
+  <a class="btn ghost" href="files/mock-answer.pdf" download>下载答案PDF</a></div></div>`;}
+function doSearch(q){q=q.trim();if(!q){renderTabs();mode==='mock'?renderMock():renderTab();return}
+ const hits=window.SECTIONS.map((s,i)=>({...s,i})).filter(s=>(s.title+s.body).includes(q));
+ const dir=document.getElementById('dir'),c=document.getElementById('content');
+ document.getElementById('tabs').innerHTML='';dir.innerHTML='';
+ hits.slice(0,60).forEach(s=>{const b=document.createElement('button');b.textContent='['+s.group+'] '+s.title;
+  b.onclick=()=>{mode='review';tab=s.group;cur=window.SECTIONS.filter(x=>x.group===tab).indexOf(s);
+   document.getElementById('sw-review').className='on';document.getElementById('sw-mock').className='';
+   renderTabs();renderTab()};dir.appendChild(b)});
+ c.innerHTML=`<h2>搜索「${q}」：${hits.length}条</h2><div class="body">点左边任意一条查看。</div>`;}
+renderTabs();renderTab();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
